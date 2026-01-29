@@ -1,67 +1,49 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style>
-        body { font-family: sans-serif; background: #2d1b10; color: #fdf5e6; text-align: center; padding: 20px; }
-        .box { background: #3e2717; padding: 25px; border-radius: 15px; border: 2px solid #d4a373; max-width: 400px; margin: auto; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
-        h2 { color: #d4a373; margin-top: 0; }
-        input, select, textarea { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid #d4a373; background: #2d1b10; color: white; box-sizing: border-box; }
-        button { width: 100%; padding: 15px; background: #d4a373; color: #2d1b10; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; }
-        .pembayaran { margin-top: 20px; padding-top: 20px; border-top: 2px dashed #d4a373; }
-        .rekening { background: #faedcd; color: #2d1b10; padding: 10px; border-radius: 5px; font-weight: bold; margin: 10px 0; display: block; text-decoration: none; }
-    </style>
-</head>
-<body>
-
-<div class="box">
-    <h2>JADOEL KUE</h2>
-    <p id="jam" style="font-weight:bold; color:#faedcd;"></p>
-    
-    <form id="formAbsen">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="text" name="Nama" placeholder="Nama Lengkap" required>
-        <select name="Status">
-            <option>Absen Masuk</option>
-            <option>Absen Pulang</option>
-        </select>
-        <textarea name="Pesan" placeholder="Catatan..."></textarea>
-        <input type="hidden" name="Waktu" id="wib">
-        <button type="submit" id="btn">KIRIM ABSEN</button>
-    </form>
-
-    <div class="pembayaran">
-        <p style="margin-bottom: 5px;">💳 Pembayaran BCA</p>
-        <div class="rekening">1234567890</div>
-        <p style="font-size: 12px;">a/n IRVAN DEBRIANSYAH</p>
-        <p style="font-size: 10px; color: #d4a373; margin-top: 10px;">*Silahkan transfer atau scan QR di kasir</p>
-    </div>
-</div>
-
 <script>
+    // Fungsi Update Waktu WIB
     function updateWaktu() {
-        const n = new Date().toLocaleString("id-ID", {timeZone: "Asia/Jakarta", weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'});
-        document.getElementById('jam').innerText = n + " WIB";
-        document.getElementById('wib').value = n + " WIB";
+        const opsi = {
+            timeZone: "Asia/Jakarta",
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        };
+        
+        const sekarang = new Date().toLocaleString("id-ID", opsi);
+        document.getElementById('jam').innerText = sekarang + " WIB";
+        document.getElementById('wib').value = sekarang + " WIB";
     }
+
+    // Jalankan tiap detik
     setInterval(updateWaktu, 1000);
     updateWaktu();
 
-    document.getElementById('formAbsen').addEventListener('submit', function(e) {
+    // Proses Kirim Form
+    const f = document.getElementById('formAbsen');
+    f.addEventListener('submit', function(e) {
         e.preventDefault();
-        const btn = document.getElementById('btn');
-        btn.innerText = "MENGIRIM...";
-        btn.disabled = true;
+        const b = document.getElementById('btn');
+        b.innerText = "MENGIRIM...";
+        b.disabled = true;
+
         fetch("https://formsubmit.co/ajax/irvandebriansyah132@gmail.com", {
             method: "POST",
             body: new FormData(this)
-        }).then(() => {
-            alert("ABSEN BERHASIL!");
-            this.reset();
-            btn.innerText = "KIRIM ABSEN";
-            btn.disabled = false;
+        })
+        .then(() => {
+            alert("ABSEN BERHASIL TERKIRIM!");
+            f.reset();
+            updateWaktu();
+            b.innerText = "KIRIM ABSEN";
+            b.disabled = false;
+        })
+        .catch(() => {
+            alert("Gagal, cek koneksi!");
+            b.disabled = false;
         });
     });
 </script>
-</body>
-</html>
+
